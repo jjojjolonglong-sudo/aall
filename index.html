@@ -4,50 +4,64 @@
 <title>aall</title>
 <script src="https://jjojjolonglong-sudo.github.io/mnmn/fonts.v1.js" data-app="aall"></script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#F5F3EF">
-<!-- 앱 목록은 이동 메뉴(nav.v1.js)의 목록을 그대로 씀 (버튼은 안 그림) -->
+<!-- 앱 이름표는 이동 메뉴(nav.v1.js) 목록을 빌려 씀 (버튼은 안 그림). 앱 목록 자체는 GitHub에서 자동으로 -->
 <script src="https://jjojjolonglong-sudo.github.io/mnmn/nav.v1.js" data-ui="off"></script>
 <style>
-/* aall: 왼쪽 아이콘 줄 + 오른쪽 앱 화면. 앱은 처음 누를 때 한 번만 불러오고, 다른 앱으로 가도 숨겨 둘 뿐이라 보던 화면 그대로 */
-:root{--ink:#2F2B33;--sub:#8A8490;--line:#E3DFD8;--side:#F5F3EF;--on:#FFFFFF}
+/* aall: 왼쪽 목록(그룹·순서는 내 마음대로) + 오른쪽 앱 화면.
+   앱은 처음 누를 때 한 번만 불러오고, 다른 앱으로 가도 숨겨 둘 뿐이라 보던 화면 그대로 */
+:root{--ink:#2F2B33;--sub:#8A8490;--faint:#B5AFBA;--line:#E3DFD8;--side:#F5F3EF;--on:#FFFFFF;--w:164px}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--side);color:var(--ink);font-family:system-ui,-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
-button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer}
-#side{position:fixed;left:0;top:0;bottom:0;width:76px;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--side);z-index:2}
-#list{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px 0 6px;scrollbar-width:none}
-#list::-webkit-scrollbar{display:none}
-.ap{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:7px 0 6px;user-select:none}
-.ap img,.ap .tx{width:40px;height:40px;display:block;transition:transform .12s}
-.ap .tx{border:1px solid var(--ink);display:grid;place-items:center;font:700 13px/1 ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;background:#fff}
-.ap b{font-size:11px;font-weight:500;color:var(--sub);line-height:1.2;white-space:nowrap}
-.ap:hover img,.ap:hover .tx{transform:translateY(-1px)}
+button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer;text-align:left}
+#side{position:fixed;left:0;top:0;bottom:0;width:var(--w);display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--side);z-index:2}
+#list{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 0;scrollbar-width:thin}
+.ap{position:relative;display:flex;align-items:center;gap:9px;width:100%;height:36px;padding:0 10px 0 14px;user-select:none}
+.ap img,.ap .tx{width:24px;height:24px;flex:none;display:block;border-radius:22%;object-fit:cover}   /* 모든 아이콘을 둥근 네모로 */
+.ap .tx{background:#fff;box-shadow:inset 0 0 0 1px var(--ink);display:grid;place-items:center;font:700 9px/1 ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase}
+.ap b{font-size:13px;font-weight:500;color:#5E5864;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap:hover{background:rgba(255,255,255,.55)}
 .ap:hover b{color:var(--ink)}
 .ap.on{background:var(--on)}
 .ap.on b{color:var(--ink);font-weight:600}
-.ap.on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:var(--ink)}
-.ap.live::after{content:"";position:absolute;right:9px;top:9px;width:5px;height:5px;border-radius:50%;background:#7ED3C4}
-.ap.on.live::after{display:none}
-.ap.drag{opacity:.35}
-.ap.over{box-shadow:inset 0 2px 0 var(--ink)}
-#tools{border-top:1px solid var(--line);padding:6px 0 8px;display:flex;flex-direction:column;align-items:center}
-#tools button{width:40px;height:34px;display:grid;place-items:center;opacity:.55}
+.ap.on::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;background:var(--ink)}
+.ap .dot{margin-left:auto;width:5px;height:5px;border-radius:50%;background:#7ED3C4;flex:none}
+.ap.on .dot{visibility:hidden}
+.ap.hid{opacity:.4}
+.ap.new b::after{content:"NEW";margin-left:6px;font-size:9px;font-weight:700;color:#E07A86;letter-spacing:.5px}
+.gp{display:flex;align-items:center;gap:6px;width:100%;height:30px;margin-top:6px;padding:0 10px 0 14px;font-size:11px;font-weight:600;color:var(--sub);letter-spacing:.3px;user-select:none}
+.gp i{font-style:normal;font-size:9px;width:10px;transition:transform .12s}
+.gp.shut i{transform:rotate(-90deg)}
+.gp:hover{color:var(--ink)}
+.drag{opacity:.35}
+.over{box-shadow:inset 0 2px 0 var(--ink)}
+.over.into{box-shadow:inset 0 0 0 1px var(--ink);background:rgba(255,255,255,.6)}
+#end{height:40px}
+#end.over{box-shadow:inset 0 2px 0 var(--ink)}
+.showhid{display:block;width:100%;padding:6px 14px;font-size:11px;color:var(--faint)}
+.showhid:hover{color:var(--sub)}
+#tools{border-top:1px solid var(--line);padding:6px 8px;display:flex;align-items:center;gap:2px}
+#tools button{height:32px;min-width:32px;padding:0 6px;display:flex;align-items:center;gap:4px;opacity:.55;font-size:11px}
 #tools button:hover{opacity:1}
-#tools svg{width:17px;height:17px;fill:none;stroke:var(--ink);stroke-width:1.6}
-#main{position:fixed;left:76px;top:0;right:0;bottom:0;background:#fff}
+#tools svg{width:16px;height:16px;fill:none;stroke:var(--ink);stroke-width:1.6;flex:none}
+#tools .sp{flex:1}
+#main{position:fixed;left:var(--w);top:0;right:0;bottom:0;background:#fff}
 #main iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;visibility:hidden}
 #main iframe.on{visibility:visible}
 #hello{position:absolute;inset:0;display:grid;place-items:center;color:var(--sub);font-size:14px}
-#menu{position:fixed;z-index:9;background:#fff;border:1px solid var(--ink);box-shadow:2px 2px 0 rgba(0,0,0,.15);padding:4px 0;min-width:150px}
-#menu button{display:block;width:100%;text-align:left;padding:7px 12px;font-size:13px}
+#menu{position:fixed;z-index:9;background:#fff;border:1px solid var(--ink);box-shadow:2px 2px 0 rgba(0,0,0,.15);padding:4px 0;min-width:160px}
+#menu button{display:block;width:100%;padding:7px 12px;font-size:13px}
 #menu button:hover{background:var(--side)}
 #menu button:disabled{color:#bbb;background:none;cursor:default}
+#menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
 [hidden]{display:none!important}
 </style>
 </head><body>
 <nav id="side"><div id="list"></div>
   <div id="tools">
-    <button id="bRe" title="지금 앱 새로고침" aria-label="지금 앱 새로고침"><svg viewBox="0 0 20 20"><path d="M16 4v4h-4M16 8A6.5 6.5 0 1 0 16.4 12"/></svg></button>
-    <button id="bOpen" title="지금 앱을 새 창으로" aria-label="새 창으로"><svg viewBox="0 0 20 20"><path d="M11 3h6v6M17 3l-8 8M9 4H3v13h13v-6"/></svg></button>
-    <button id="bInst" title="aall 설치" aria-label="설치" hidden><svg viewBox="0 0 20 20"><path d="M10 3v10M6 9l4 4 4-4M4 16h12"/></svg></button>
+    <button id="bRe" title="지금 앱 새로고침"><svg viewBox="0 0 20 20"><path d="M16 4v4h-4M16 8A6.5 6.5 0 1 0 16.4 12"/></svg></button>
+    <button id="bInst" title="aall 설치" hidden><svg viewBox="0 0 20 20"><path d="M10 3v10M6 9l4 4 4-4M4 16h12"/></svg></button>
+    <span class="sp"></span>
+    <button id="bGrp" title="그룹 만들기"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg>그룹</button>
   </div>
 </nav>
 <main id="main"><div id="hello">왼쪽에서 앱을 고르세요</div></main>
@@ -55,37 +69,80 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
-const SITE='https://jjojjolonglong-sudo.github.io/';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const USER='jjojjolonglong-sudo',SITE=`https://${USER}.github.io/`;
 const MAX_LIVE=8;            // 한꺼번에 띄워 두는 앱 수 (넘으면 가장 오래 안 본 앱부터 닫음)
+const SKIP=['aall',`${USER}.github.io`];
 const LS={get(k,d){try{const v=localStorage.getItem('aall:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('aall:'+k,JSON.stringify(v))}catch(e){}}};
-/* nav.v1.js를 못 불러왔을 때 쓰는 예비 목록 */
-const FALLBACK=[['didi','다이어리',1],['bkbk','독서',1],['mvmv','영상',1],['cdcd','음악',1],['wkwk','소설',1],['tdtd','집필',0],['diti','사전',1],['mgwg','디저트',1],['dodo','일기',1],['nono','가계부',1],['bdbd','식단',1],['prps','기획서',1],['plpl','플롯',1],['shsh','초단편',1],['smsm','심즈',1],['lvlv','덕질',1],['fsfs','레트로',1],['mnmn','관리',0],['ogog','뷰어',0]];
-const BASE=(window.JJ_APPS||FALLBACK).filter(a=>a[0]!=='aall');
-/* 내가 바꾼 순서가 있으면 그 순서, 새로 생긴 앱은 맨 뒤 */
-function ordered(){const o=LS.get('order',[]),m=new Map(BASE.map(a=>[a[0],a]));return o.filter(k=>m.has(k)).map(k=>m.get(k)).concat(BASE.filter(a=>!o.includes(a[0])))}
-let APPS=ordered(),cur=null;
-const frames=new Map(),seen=new Map();   // 앱 → iframe, 앱 → 마지막으로 본 시각
+/* 이름표: 이동 메뉴 목록 → 없으면 각 앱 manifest 이름 */
+const NAV=(window.JJ_APPS||[]).reduce((m,a)=>(m[a[0]]=a[1],m),{});
+const FALLBACK=['didi','bkbk','mvmv','cdcd','wkwk','tdtd','diti','mgwg','dodo','nono','bdbd','prps','plpl','shsh','smsm','lvlv','fsfs','mnmn','ogog'];
 
+/* ---------- 앱 목록: GitHub에서 Pages가 켜진 저장소를 자동으로 (하루 한 번 새로, 그 사이엔 저장해 둔 목록) ---------- */
+let APPS=LS.get('apps',null)||(window.JJ_APPS?window.JJ_APPS.map(a=>({k:a[0],n:a[1]})):FALLBACK.map(k=>({k,n:k})));
+const nameOf=k=>{const a=APPS.find(x=>x.k===k);return NAV[k]||(a&&a.n)||k};
+async function syncApps(force){
+  const t=LS.get('appsAt',0);if(!force&&Date.now()-t<864e5&&LS.get('apps',null))return;
+  try{
+    const r=await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=created`);if(!r.ok)return;
+    const repos=(await r.json()).filter(x=>x.has_pages&&!x.archived&&!x.fork&&!SKIP.includes(x.name)).sort((a,b)=>a.created_at<b.created_at?-1:1);
+    const old=new Map(APPS.map(a=>[a.k,a]));
+    const list=await Promise.all(repos.map(async x=>{
+      const k=x.name;if(NAV[k])return{k,n:NAV[k]};
+      if(old.has(k)&&old.get(k).n!==k)return old.get(k);
+      let n=x.description||k;
+      try{const m=await (await fetch(SITE+k+'/manifest.webmanifest',{cache:'no-cache'})).json();n=(m.short_name&&m.short_name!==k?m.short_name:(m.name||'').replace(new RegExp('^'+k+'\\s*'),''))||n}catch(e){}
+      return{k,n};
+    }));
+    if(!list.length)return;
+    APPS=list;LS.set('apps',APPS);LS.set('appsAt',Date.now());draw();
+  }catch(e){}
+}
+
+/* ---------- 배치: ['앱',{g:'그룹',open:true},'앱',…] — 그룹 줄 아래 앱들이 그 그룹. 처음 보는 앱은 맨 위 ---------- */
+let LAYOUT=LS.get('layout',null);
+let HIDDEN=LS.get('hidden',[]),SHOWHID=false;
+const isG=x=>typeof x==='object';
+function layout(){
+  const keys=APPS.map(a=>a.k);
+  if(!LAYOUT)LAYOUT=keys.slice();
+  const L=LAYOUT.filter(x=>isG(x)||keys.includes(x));
+  const fresh=keys.filter(k=>!L.includes(k));
+  if(fresh.length){const seen=LS.get('seen',null);if(seen)LS.set('newbies',[...new Set(LS.get('newbies',[]).concat(fresh))])}
+  LAYOUT=fresh.concat(L);LS.set('seen',1);return LAYOUT;
+}
+const saveLayout=()=>LS.set('layout',LAYOUT);
+const visibleApps=()=>{const out=[];let open=true;layout().forEach(x=>{if(isG(x))open=x.open!==false;else if(open&&!HIDDEN.includes(x))out.push(x)});return out};
+
+let cur=null;
+const frames=new Map(),seen=new Map();
 function draw(){
-  $('#list').innerHTML=APPS.map(([k,n,ic],i)=>`<button class="ap${k===cur?' on':''}${frames.has(k)?' live':''}" data-k="${k}" draggable="true" title="${n}${i<9?'  (Alt+'+(i+1)+')':''}">${ic?`<img src="${SITE+k}/icon-192.png" alt="" draggable="false">`:`<span class="tx">${k.slice(0,2)}</span>`}<b>${n}</b></button>`).join('');
+  const L=layout(),NEW=LS.get('newbies',[]);let open=true,h='';
+  L.forEach((x,i)=>{
+    if(isG(x)){open=x.open!==false;h+=`<button class="gp${open?'':' shut'}" data-i="${i}" draggable="true"><i>▾</i>${esc(x.g)}</button>`;return}
+    const hid=HIDDEN.includes(x);if(!open||(hid&&!SHOWHID))return;
+    h+=`<button class="ap${x===cur?' on':''}${hid?' hid':''}${NEW.includes(x)?' new':''}" data-i="${i}" data-k="${x}" draggable="true" title="${esc(nameOf(x))}"><img src="${SITE+x}/icon-192.png" alt="" draggable="false" onerror="this.outerHTML='<span class=tx>${x.slice(0,2)}</span>'"><b>${esc(nameOf(x))}</b>${frames.has(x)?'<span class="dot"></span>':''}</button>`;
+  });
+  h+=`<div id="end"></div>`;
+  if(HIDDEN.length)h+=`<button class="showhid" data-showhid>${SHOWHID?'숨긴 앱 감추기':`숨긴 앱 보기 (${HIDDEN.length})`}</button>`;
+  $('#list').innerHTML=h;
 }
 function show(k){
-  if(!APPS.some(a=>a[0]===k))return;
+  if(!APPS.some(a=>a.k===k))return;
   $('#hello').hidden=true;
   let f=frames.get(k);
   if(!f){
     f=document.createElement('iframe');f.src=SITE+k+'/';f.title=k;
-    f.allow='clipboard-read; clipboard-write; fullscreen; autoplay; picture-in-picture; local-network-access';
-    $('#main').appendChild(f);frames.set(k,f);
-    trim(k);
+    f.allow='clipboard-read; clipboard-write; fullscreen; autoplay; picture-in-picture';
+    $('#main').appendChild(f);frames.set(k,f);trim(k);
   }
   frames.forEach((x,key)=>x.classList.toggle('on',key===k));
   cur=k;seen.set(k,Date.now());LS.set('last',k);
-  const a=APPS.find(x=>x[0]===k);document.title=a?a[1]+' · aall':'aall';
-  draw();
+  const nb=LS.get('newbies',[]);if(nb.includes(k))LS.set('newbies',nb.filter(x=>x!==k));
+  document.title=nameOf(k)+' · aall';draw();
   try{f.contentWindow.focus()}catch(e){}
 }
-function trim(keep){   // 너무 많이 띄우면 오래 안 본 것부터 닫기
+function trim(keep){
   while(frames.size>MAX_LIVE){
     let old=null,t=Infinity;
     frames.forEach((f,k)=>{if(k!==keep&&k!==cur&&(seen.get(k)||0)<t){t=seen.get(k)||0;old=k}});
@@ -95,38 +152,69 @@ function trim(keep){   // 너무 많이 띄우면 오래 안 본 것부터 닫�
 function close(k){const f=frames.get(k);if(!f)return;f.remove();frames.delete(k);seen.delete(k);if(cur===k){cur=null;$('#hello').hidden=false;document.title='aall'}draw()}
 function reload(k){const f=frames.get(k);if(f)f.src=SITE+k+'/'}
 
-$('#list').addEventListener('click',e=>{const b=e.target.closest('.ap');if(b)show(b.dataset.k)});
-/* 휠 클릭: 그 앱 닫기 */
+/* ---------- 클릭 ---------- */
+$('#list').addEventListener('click',e=>{
+  if(e.target.closest('[data-showhid]')){SHOWHID=!SHOWHID;draw();return}
+  const g=e.target.closest('.gp');if(g){const x=LAYOUT[+g.dataset.i];x.open=x.open===false;saveLayout();draw();return}
+  const b=e.target.closest('.ap');if(b)show(b.dataset.k);
+});
 $('#list').addEventListener('auxclick',e=>{const b=e.target.closest('.ap');if(b&&e.button===1){e.preventDefault();close(b.dataset.k)}});
+
 /* 오른쪽 클릭 메뉴 */
+function menu(e,html,ctx){e.preventDefault();const m=$('#menu');m.innerHTML=html;m.ctx=ctx;m.hidden=false;
+  m.style.left=Math.min(e.clientX,innerWidth-180)+'px';m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-8)+'px'}
 $('#list').addEventListener('contextmenu',e=>{
-  const b=e.target.closest('.ap');if(!b)return;e.preventDefault();
-  const k=b.dataset.k,live=frames.has(k),m=$('#menu');
-  m.innerHTML=`<button data-m="open">열기</button><button data-m="re"${live?'':' disabled'}>새로고침</button><button data-m="win">새 창으로 열기</button><button data-m="close"${live?'':' disabled'}>닫기 (메모리 비우기)</button>`;
-  m.dataset.k=k;m.hidden=false;
-  m.style.left=Math.min(e.clientX,innerWidth-170)+'px';m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-8)+'px';
+  const g=e.target.closest('.gp');
+  if(g)return menu(e,`<button data-m="gren">그룹 이름 바꾸기</button><button data-m="gdel">그룹 지우기 (앱은 남아요)</button>`,{i:+g.dataset.i});
+  const b=e.target.closest('.ap');if(!b)return;
+  const k=b.dataset.k,live=frames.has(k),hid=HIDDEN.includes(k);
+  menu(e,`<button data-m="open">열기</button><button data-m="re"${live?'':' disabled'}>새로고침</button><button data-m="win">새 창으로 열기</button><button data-m="close"${live?'':' disabled'}>닫기 (메모리 비우기)</button><hr><button data-m="hide">${hid?'다시 보이기':'목록에서 숨기기'}</button>`,{k});
 });
 $('#menu').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||b.disabled)return;const k=$('#menu').dataset.k;$('#menu').hidden=true;
-  ({open:()=>show(k),re:()=>reload(k),win:()=>window.open(SITE+k+'/','_blank'),close:()=>close(k)})[b.dataset.m]();
+  const b=e.target.closest('button');if(!b||b.disabled)return;const c=$('#menu').ctx;$('#menu').hidden=true;
+  ({open:()=>show(c.k),re:()=>reload(c.k),win:()=>window.open(SITE+c.k+'/','_blank'),close:()=>close(c.k),
+    hide:()=>{HIDDEN=HIDDEN.includes(c.k)?HIDDEN.filter(x=>x!==c.k):HIDDEN.concat(c.k);LS.set('hidden',HIDDEN);draw()},
+    gren:()=>{const x=LAYOUT[c.i],n=(prompt('그룹 이름',x.g)||'').trim();if(n){x.g=n;saveLayout();draw()}},
+    gdel:()=>{LAYOUT.splice(c.i,1);saveLayout();draw()}})[b.dataset.m]();
 });
 addEventListener('click',e=>{if(!e.target.closest('#menu'))$('#menu').hidden=true});
 addEventListener('blur',()=>{$('#menu').hidden=true});
 
-/* 끌어서 순서 바꾸기 */
-let dragK=null;
-$('#list').addEventListener('dragstart',e=>{const b=e.target.closest('.ap');if(!b)return;dragK=b.dataset.k;b.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragK)});
-$('#list').addEventListener('dragover',e=>{const b=e.target.closest('.ap');if(!dragK||!b)return;e.preventDefault();document.querySelectorAll('.ap.over').forEach(x=>x.classList.remove('over'));if(b.dataset.k!==dragK)b.classList.add('over')});
-$('#list').addEventListener('drop',e=>{
-  e.preventDefault();const b=e.target.closest('.ap');if(!dragK||!b||b.dataset.k===dragK)return;
-  const from=APPS.findIndex(a=>a[0]===dragK),item=APPS.splice(from,1)[0],to=APPS.findIndex(a=>a[0]===b.dataset.k);
-  APPS.splice(to,0,item);LS.set('order',APPS.map(a=>a[0]));
+/* ---------- 끌어서 옮기기: 앱 → 다른 앱 위(그 앞으로)·그룹 줄 위(그 그룹 맨 앞으로)·맨 아래 / 그룹 → 그룹째 옮기기 ---------- */
+let drag=null;   // {i, g:그룹인지}
+const blockEnd=i=>{let j=i+1;while(j<LAYOUT.length&&!isG(LAYOUT[j]))j++;return j};
+$('#list').addEventListener('dragstart',e=>{
+  const el=e.target.closest('.ap,.gp');if(!el)return;
+  drag={i:+el.dataset.i,g:el.classList.contains('gp')};el.classList.add('drag');
+  e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','x');
 });
-$('#list').addEventListener('dragend',()=>{dragK=null;draw()});
+$('#list').addEventListener('dragover',e=>{
+  if(!drag)return;const el=e.target.closest('.ap,.gp,#end');if(!el)return;e.preventDefault();
+  document.querySelectorAll('.over').forEach(x=>x.classList.remove('over','into'));
+  el.classList.add('over');if(el.classList.contains('gp')&&!drag.g)el.classList.add('into');
+});
+$('#list').addEventListener('drop',e=>{
+  e.preventDefault();if(!drag)return;const el=e.target.closest('.ap,.gp,#end');if(!el)return;
+  const L=LAYOUT,from=drag.i,to=el.id==='end'?L.length:+el.dataset.i;
+  if(drag.g){   // 그룹은 아래 앱들까지 통째로
+    if(el.classList.contains('ap')&&!el.id)return;
+    const blk=L.slice(from,blockEnd(from));if(to>from&&to<blockEnd(from))return;
+    const rest=L.filter((_,j)=>j<from||j>=from+blk.length);
+    let at=el.id==='end'?rest.length:rest.indexOf(L[to]);rest.splice(at,0,...blk);LAYOUT=rest;
+  }else{
+    const item=L[from];if(to===from)return;
+    const rest=L.filter((_,j)=>j!==from);
+    let at=el.id==='end'?rest.length:rest.indexOf(L[to]);
+    if(el.classList.contains('gp')){at+=1;L[to].open=true}   // 그룹 줄에 놓으면 그 그룹 맨 앞
+    rest.splice(at,0,item);LAYOUT=rest;
+  }
+  saveLayout();
+});
+$('#list').addEventListener('dragend',()=>{drag=null;draw()});
 
-/* 아래 도구 */
+/* ---------- 아래 도구 ---------- */
 $('#bRe').onclick=()=>{if(cur)reload(cur)};
-$('#bOpen').onclick=()=>{if(cur)window.open(SITE+cur+'/','_blank')};
+$('#bGrp').onclick=()=>{const n=(prompt('새 그룹 이름')||'').trim();if(!n)return;layout();LAYOUT.push({g:n,open:true});saveLayout();draw();$('#list').scrollTop=1e6};   /* 새 그룹은 맨 아래 — 앱을 그룹 이름 위로 끌어다 넣기 */
 let dp=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#bInst').hidden=standalone()});
@@ -134,12 +222,13 @@ addEventListener('appinstalled',()=>{dp=null;$('#bInst').hidden=true});
 $('#bInst').onclick=()=>{if(dp){dp.prompt();dp=null;$('#bInst').hidden=true}else alert('주소창 오른쪽의 설치 아이콘(⊕)을 눌러 설치할 수 있어요.')};
 if(!standalone())$('#bInst').hidden=false;
 
-/* Alt+1~9: 위에서부터 그 번째 앱으로 (aall에 손이 있을 때) */
-addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey&&/^[1-9]$/.test(e.key)){const a=APPS[+e.key-1];if(a){e.preventDefault();show(a[0])}}});
+/* Alt+1~9: 보이는 순서로 그 번째 앱 */
+addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey&&/^[1-9]$/.test(e.key)){const k=visibleApps()[+e.key-1];if(k){e.preventDefault();show(k)}}});
 
 draw();
-const last=LS.get('last',null);
-show(last&&APPS.some(a=>a[0]===last)?last:APPS[0][0]);
+const last=LS.get('last',null),first=visibleApps()[0];
+if(last&&APPS.some(a=>a.k===last))show(last);else if(first)show(first);
+syncApps();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body></html>
