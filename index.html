@@ -80,9 +80,13 @@ const FALLBACK=['didi','bkbk','mvmv','cdcd','wkwk','tdtd','diti','mgwg','dodo','
 
 /* ---------- 앱 목록: GitHub에서 Pages가 켜진 저장소를 자동으로 (하루 한 번 새로, 그 사이엔 저장해 둔 목록) ---------- */
 let APPS=LS.get('apps',null)||(window.JJ_APPS?window.JJ_APPS.map(a=>({k:a[0],n:a[1]})):FALLBACK.map(k=>({k,n:k})));
+/* 저장해 둔 목록에 없는 이동 메뉴 앱은 일단 바로 보여 주기 */
+Object.keys(NAV).forEach(k=>{if(!SKIP.includes(k)&&!APPS.some(a=>a.k===k))APPS.push({k,n:NAV[k]})});
 const nameOf=k=>{const a=APPS.find(x=>x.k===k);return NAV[k]||(a&&a.n)||k};
 async function syncApps(force){
-  const t=LS.get('appsAt',0);if(!force&&Date.now()-t<864e5&&LS.get('apps',null))return;
+  /* 이동 메뉴(nav.v1.js)에 새 앱이 생겼는데 저장해 둔 목록에 없으면 하루를 기다리지 않고 바로 새로 받아요. 6시간마다도 새로 */
+  const t=LS.get('appsAt',0),miss=Object.keys(NAV).some(k=>!SKIP.includes(k)&&!APPS.some(a=>a.k===k));
+  if(!force&&!miss&&Date.now()-t<216e5&&LS.get('apps',null))return;
   try{
     const r=await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=created`);if(!r.ok)return;
     const repos=(await r.json()).filter(x=>x.has_pages&&!x.archived&&!x.fork&&!SKIP.includes(x.name)).sort((a,b)=>a.created_at<b.created_at?-1:1);
@@ -95,6 +99,8 @@ async function syncApps(force){
       return{k,n};
     }));
     if(!list.length)return;
+    /* GitHub 쪽 Pages 표시가 늦어도 이동 메뉴에 있는 앱은 빠뜨리지 않기 */
+    Object.keys(NAV).forEach(k=>{if(!SKIP.includes(k)&&!list.some(a=>a.k===k))list.push({k,n:NAV[k]})});
     APPS=list;LS.set('apps',APPS);LS.set('appsAt',Date.now());draw();
   }catch(e){}
 }
