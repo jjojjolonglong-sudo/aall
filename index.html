@@ -4,6 +4,9 @@
 <title>aall</title>
 <script src="https://jjojjolonglong-sudo.github.io/mnmn/fonts.v1.js" data-app="aall"></script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#F5F3EF">
+<!-- 로그인(다른 앱과 같은 jjojjo_ses)으로 왼쪽 배치를 계정(Supabase aall_layout)에 저장. 이동 메뉴 버튼은 안 그림 -->
+<script src="https://jjojjolonglong-sudo.github.io/mnmn/config.js"></script>
+<script src="https://jjojjolonglong-sudo.github.io/mnmn/core.v1.js" data-app="aall" data-nav="off"></script>
 <!-- 앱 이름표는 이동 메뉴(nav.v1.js) 목록을 빌려 씀 (버튼은 안 그림). 앱 목록 자체는 GitHub에서 자동으로 -->
 <script src="https://jjojjolonglong-sudo.github.io/mnmn/nav.v1.js" data-ui="off"></script>
 <style>
@@ -26,7 +29,10 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 .ap.on::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;background:var(--ink)}
 .ap .dot{margin-left:auto;width:5px;height:5px;border-radius:50%;background:#7ED3C4;flex:none}
 .ap.on .dot{visibility:hidden}
-.ap.hid{opacity:.4}
+.ap.hid{opacity:.5}
+.ap.hid:hover,.ap.hid.on{opacity:1}
+.gp.hf{margin-top:4px;border-top:1px solid var(--line);height:36px}
+.gp.hf u{text-decoration:none;font-weight:500;color:var(--faint);margin-left:2px}
 .ap.new b::after{content:"NEW";margin-left:6px;font-size:9px;font-weight:700;color:#E07A86;letter-spacing:.5px}
 .gp{display:flex;align-items:center;gap:6px;width:100%;height:30px;margin-top:6px;padding:0 10px 0 14px;font-size:11px;font-weight:600;color:var(--sub);letter-spacing:.3px;user-select:none}
 .gp i{font-style:normal;font-size:9px;width:10px;transition:transform .12s}
@@ -37,13 +43,14 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 .over.into{box-shadow:inset 0 0 0 1px var(--ink);background:rgba(255,255,255,.6)}
 #end{height:40px}
 #end.over{box-shadow:inset 0 2px 0 var(--ink)}
-.showhid{display:block;width:100%;padding:6px 14px;font-size:11px;color:var(--faint)}
-.showhid:hover{color:var(--sub)}
 #tools{border-top:1px solid var(--line);padding:6px 8px;display:flex;align-items:center;gap:2px}
-#tools button{height:32px;min-width:32px;padding:0 6px;display:flex;align-items:center;gap:4px;opacity:.55;font-size:11px}
+#tools button{height:32px;min-width:28px;padding:0 5px;white-space:nowrap;display:flex;align-items:center;gap:4px;opacity:.55;font-size:11px}
 #tools button:hover{opacity:1}
 #tools svg{width:16px;height:16px;fill:none;stroke:var(--ink);stroke-width:1.6;flex:none}
 #tools .sp{flex:1}
+#bSv.off svg{stroke:var(--faint)}
+#bSv.err svg{stroke:#D0505E}
+#bSv.err{opacity:1}
 #main{position:fixed;left:var(--w);top:0;right:0;bottom:0;background:#fff}
 #main iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;visibility:hidden}
 #main iframe.on{visibility:visible}
@@ -60,6 +67,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
   <div id="tools">
     <button id="bRe" title="지금 앱 새로고침"><svg viewBox="0 0 20 20"><path d="M16 4v4h-4M16 8A6.5 6.5 0 1 0 16.4 12"/></svg></button>
     <button id="bInst" title="aall 설치" hidden><svg viewBox="0 0 20 20"><path d="M10 3v10M6 9l4 4 4-4M4 16h12"/></svg></button>
+    <button id="bSv" class="off" title="불러오는 중…"><svg viewBox="0 0 20 20"><path d="M6 15.5h8.2a3.3 3.3 0 0 0 .4-6.6 4.8 4.8 0 0 0-9.2 1.3A2.7 2.7 0 0 0 6 15.5z"/><path class="x" d="M4 4l12 12" hidden/></svg></button>
     <span class="sp"></span>
     <button id="bGrp" title="그룹 만들기"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg>그룹</button>
   </div>
@@ -72,14 +80,14 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const USER='jjojjolonglong-sudo',SITE=`https://${USER}.github.io/`;
 const MAX_LIVE=8;            // 한꺼번에 띄워 두는 앱 수 (넘으면 가장 오래 안 본 앱부터 닫음)
-const SKIP=['aall',`${USER}.github.io`];
+const SKIP=['aall','plpl',`${USER}.github.io`];   // plpl(플롯)은 2026-11-30 기획서(prps)에 합쳐져서 목록에서 뺌
 const LS={get(k,d){try{const v=localStorage.getItem('aall:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('aall:'+k,JSON.stringify(v))}catch(e){}}};
 /* 이름표: 이동 메뉴 목록 → 없으면 각 앱 manifest 이름 */
 const NAV=(window.JJ_APPS||[]).reduce((m,a)=>(m[a[0]]=a[1],m),{});
-const FALLBACK=['didi','bkbk','mvmv','cdcd','wkwk','tdtd','diti','mgwg','dodo','nono','bdbd','prps','plpl','shsh','smsm','lvlv','fsfs','mnmn','ogog'];
+const FALLBACK=['didi','bkbk','mvmv','cdcd','wkwk','tdtd','diti','mgwg','dodo','nono','bdbd','prps','shsh','smsm','lvlv','fsfs','mnmn','ogog'];
 
 /* ---------- 앱 목록: GitHub에서 Pages가 켜진 저장소를 자동으로 (하루 한 번 새로, 그 사이엔 저장해 둔 목록) ---------- */
-let APPS=LS.get('apps',null)||(window.JJ_APPS?window.JJ_APPS.map(a=>({k:a[0],n:a[1]})):FALLBACK.map(k=>({k,n:k})));
+let APPS=(LS.get('apps',null)||(window.JJ_APPS?window.JJ_APPS.map(a=>({k:a[0],n:a[1]})):FALLBACK.map(k=>({k,n:k})))).filter(a=>!SKIP.includes(a.k));
 /* 저장해 둔 목록에 없는 이동 메뉴 앱은 일단 바로 보여 주기 */
 Object.keys(NAV).forEach(k=>{if(!SKIP.includes(k)&&!APPS.some(a=>a.k===k))APPS.push({k,n:NAV[k]})});
 const nameOf=k=>{const a=APPS.find(x=>x.k===k);return NAV[k]||(a&&a.n)||k};
@@ -105,36 +113,107 @@ async function syncApps(force){
   }catch(e){}
 }
 
-/* ---------- 배치: ['앱',{g:'그룹',open:true},'앱',…] — 그룹 줄 아래 앱들이 그 그룹. 처음 보는 앱은 맨 위 ---------- */
+/* ---------- 배치: ['앱',{g:'그룹',open:true},'앱',…] — 그룹 줄 아래 앱들이 그 그룹 ----------
+   · 숨긴 앱은 배치에서 빼서 맨 아래 '숨긴 앱' 폴더(HIDDEN)에 모아 둠. 숨김을 풀면 목록 맨 아래로
+   · 처음 보는 앱은 목록 맨 아래(NEW 표시). GitHub 목록에서 잠깐 빠진 앱도 배치에서 지우지 않음(안 보이기만)
+   · 저장: 이 PC(localStorage)에 바로 + 로그인돼 있으면 계정(Supabase aall_layout)에 0.6초 뒤 */
 let LAYOUT=LS.get('layout',null);
-let HIDDEN=LS.get('hidden',[]),SHOWHID=false;
-const isG=x=>typeof x==='object';
+let HIDDEN=LS.get('hidden',[]),HIDOPEN=LS.get('hidOpen',false);
+const isG=x=>!!x&&typeof x==='object';
+const has=k=>APPS.some(a=>a.k===k);
 function layout(){
-  const keys=APPS.map(a=>a.k);
-  if(!LAYOUT)LAYOUT=keys.slice();
-  const L=LAYOUT.filter(x=>isG(x)||keys.includes(x));
-  const fresh=keys.filter(k=>!L.includes(k));
-  if(fresh.length){const seen=LS.get('seen',null);if(seen)LS.set('newbies',[...new Set(LS.get('newbies',[]).concat(fresh))])}
-  LAYOUT=fresh.concat(L);LS.set('seen',1);return LAYOUT;
+  const keys=APPS.map(a=>a.k);let ch=false;
+  if(!Array.isArray(HIDDEN))HIDDEN=[];
+  if(!Array.isArray(LAYOUT)){LAYOUT=keys.filter(k=>!HIDDEN.includes(k));ch=true}
+  /* 겹친 이름·숨긴 앱은 배치에서 빼기(예전 방식은 숨긴 앱이 제자리에 남아 있었음) */
+  const seenK=new Set(),L=[];
+  LAYOUT.forEach(x=>{if(isG(x)){L.push(x);return}if(typeof x!=='string'||seenK.has(x)||HIDDEN.includes(x)){ch=true;return}seenK.add(x);L.push(x)});
+  const fresh=keys.filter(k=>!seenK.has(k)&&!HIDDEN.includes(k));
+  if(fresh.length){
+    if(LS.get('seen',null))LS.set('newbies',[...new Set(LS.get('newbies',[]).concat(fresh))]);
+    L.push(...fresh);ch=true;
+  }
+  LAYOUT=L;LS.set('seen',1);
+  if(ch)save();
+  return LAYOUT;
 }
-const saveLayout=()=>LS.set('layout',LAYOUT);
-const visibleApps=()=>{const out=[];let open=true;layout().forEach(x=>{if(isG(x))open=x.open!==false;else if(open&&!HIDDEN.includes(x))out.push(x)});return out};
+function save(){LS.set('layout',LAYOUT);LS.set('hidden',HIDDEN);LS.set('hidOpen',HIDOPEN);SV.queue()}
+const saveLayout=save;
+const visibleApps=()=>{const out=[];let open=true;layout().forEach(x=>{if(isG(x))open=x.open!==false;else if(open&&has(x))out.push(x)});return out};
+function hideApp(k,before){
+  if(!k||HIDDEN.includes(k))return;
+  LAYOUT=LAYOUT.filter(x=>x!==k);
+  const at=before!=null?HIDDEN.indexOf(before):-1;
+  if(at<0)HIDDEN.push(k);else HIDDEN.splice(at,0,k);
+  save();draw();
+}
+function unhideApp(k){   /* 숨김 해제 → 목록 맨 아래 */
+  if(!HIDDEN.includes(k))return;
+  HIDDEN=HIDDEN.filter(x=>x!==k);LAYOUT.push(k);
+  save();draw();$('#list').scrollTop=1e6;
+}
+
+/* ---------- 계정 저장 (Supabase aall_layout, 사용자마다 한 줄) ---------- */
+const SV={ready:false,at:null,t:null,busy:false,uid:null,
+  on(){return !!(window.Core&&Core.ses()&&Core.ses().user&&Core.ses().user.id)},
+  state(s){const b=$('#bSv');if(!b)return;b.className=s;b.querySelector('.x').hidden=s!=='off';
+    b.title={ok:'계정에 저장돼요 (다른 PC에서도 같은 배치)',off:'로그인이 안 돼 있어서 이 PC에만 저장돼요. 아무 앱에서나 로그인하면 계정 저장으로 바뀌어요',err:'계정에 저장하지 못했어요. 눌러서 다시 시도',wait:'불러오는 중…'}[s]||''},
+  queue(){if(!this.ready||!this.on())return;clearTimeout(this.t);this.t=setTimeout(()=>this.push(),600)},
+  async push(){
+    clearTimeout(this.t);this.t=null;if(!this.on())return this.state('off');
+    this.busy=true;
+    try{
+      layout();
+      const r=await Core.rest('aall_layout?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},
+        body:JSON.stringify({user_id:Core.ses().user.id,layout:LAYOUT,hidden:HIDDEN,hid_open:HIDOPEN,updated_at:new Date().toISOString()})});
+      if(r&&r[0])this.at=r[0].updated_at;this.state('ok');
+    }catch(e){this.state('err')}
+    finally{this.busy=false}
+  },
+  async pull(){
+    if(!this.on()){this.ready=false;this.uid=null;return this.state('off')}
+    if(this.busy||this.t)return;   // 저장 대기 중이면 내 것이 최신
+    const uid=Core.ses().user.id;if(uid!==this.uid){this.uid=uid;this.at=null;this.ready=false}
+    if(!this.ready)this.state('wait');
+    try{
+      const r=await Core.rest('aall_layout?select=layout,hidden,hid_open,updated_at');
+      if(this.busy||this.t)return;
+      const row=r&&r[0];
+      if(!row){this.ready=true;await this.push();return}   // 처음: 이 PC의 배치를 계정에 올림
+      if(row.updated_at!==this.at){
+        this.at=row.updated_at;
+        LAYOUT=Array.isArray(row.layout)&&row.layout.length?row.layout:null;
+        HIDDEN=Array.isArray(row.hidden)?row.hidden:[];HIDOPEN=!!row.hid_open;
+        this.ready=true;layout();LS.set('layout',LAYOUT);LS.set('hidden',HIDDEN);LS.set('hidOpen',HIDOPEN);
+        if(!drag)draw();
+      }
+      this.ready=true;this.state('ok');
+    }catch(e){this.state('err')}
+  }
+};
 
 let cur=null;
 const frames=new Map(),seen=new Map();
+function apHtml(x,attr,hid,NEW){
+  return `<button class="ap${x===cur?' on':''}${hid?' hid':''}${NEW.includes(x)?' new':''}" ${attr} data-k="${x}" draggable="true" title="${esc(nameOf(x))}"><img src="${SITE+x}/icon-192.png" alt="" draggable="false" onerror="this.outerHTML='<span class=tx>${x.slice(0,2)}</span>'"><b>${esc(nameOf(x))}</b>${frames.has(x)?'<span class="dot"></span>':''}</button>`;
+}
 function draw(){
   const L=layout(),NEW=LS.get('newbies',[]);let open=true,h='';
   L.forEach((x,i)=>{
     if(isG(x)){open=x.open!==false;h+=`<button class="gp${open?'':' shut'}" data-i="${i}" draggable="true"><i>▾</i>${esc(x.g)}</button>`;return}
-    const hid=HIDDEN.includes(x);if(!open||(hid&&!SHOWHID))return;
-    h+=`<button class="ap${x===cur?' on':''}${hid?' hid':''}${NEW.includes(x)?' new':''}" data-i="${i}" data-k="${x}" draggable="true" title="${esc(nameOf(x))}"><img src="${SITE+x}/icon-192.png" alt="" draggable="false" onerror="this.outerHTML='<span class=tx>${x.slice(0,2)}</span>'"><b>${esc(nameOf(x))}</b>${frames.has(x)?'<span class="dot"></span>':''}</button>`;
+    if(!open||!has(x))return;
+    h+=apHtml(x,`data-i="${i}"`,false,NEW);
   });
   h+=`<div id="end"></div>`;
-  if(HIDDEN.length)h+=`<button class="showhid" data-showhid>${SHOWHID?'숨긴 앱 감추기':`숨긴 앱 보기 (${HIDDEN.length})`}</button>`;
-  $('#list').innerHTML=h;
+  const hv=HIDDEN.filter(has);
+  if(hv.length){
+    h+=`<button class="gp hf${HIDOPEN?'':' shut'}" id="hf" title="앱을 여기로 끌어 놓으면 숨겨져요"><i>▾</i>숨긴 앱<u>${hv.length}</u></button>`;
+    if(HIDOPEN)hv.forEach(k=>{h+=apHtml(k,`data-h="${k}"`,true,NEW)});
+  }
+  const sc=$('#list').scrollTop;$('#list').innerHTML=h;$('#list').scrollTop=sc;
 }
 function show(k){
-  if(!APPS.some(a=>a.k===k))return;
+  if(!has(k))return;
   $('#hello').hidden=true;
   let f=frames.get(k);
   if(!f){
@@ -160,8 +239,8 @@ function reload(k){const f=frames.get(k);if(f)f.src=SITE+k+'/'}
 
 /* ---------- 클릭 ---------- */
 $('#list').addEventListener('click',e=>{
-  if(e.target.closest('[data-showhid]')){SHOWHID=!SHOWHID;draw();return}
-  const g=e.target.closest('.gp');if(g){const x=LAYOUT[+g.dataset.i];x.open=x.open===false;saveLayout();draw();return}
+  const g=e.target.closest('.gp');
+  if(g){if(g.id==='hf')HIDOPEN=!HIDOPEN;else{const x=LAYOUT[+g.dataset.i];x.open=x.open===false}save();draw();return}
   const b=e.target.closest('.ap');if(b)show(b.dataset.k);
 });
 $('#list').addEventListener('auxclick',e=>{const b=e.target.closest('.ap');if(b&&e.button===1){e.preventDefault();close(b.dataset.k)}});
@@ -171,50 +250,68 @@ function menu(e,html,ctx){e.preventDefault();const m=$('#menu');m.innerHTML=html
   m.style.left=Math.min(e.clientX,innerWidth-180)+'px';m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-8)+'px'}
 $('#list').addEventListener('contextmenu',e=>{
   const g=e.target.closest('.gp');
-  if(g)return menu(e,`<button data-m="gren">그룹 이름 바꾸기</button><button data-m="gdel">그룹 지우기 (앱은 남아요)</button>`,{i:+g.dataset.i});
+  if(g){if(g.id==='hf'){e.preventDefault();return}
+    return menu(e,`<button data-m="gren">그룹 이름 바꾸기</button><button data-m="gdel">그룹 지우기 (앱은 남아요)</button>`,{i:+g.dataset.i})}
   const b=e.target.closest('.ap');if(!b)return;
   const k=b.dataset.k,live=frames.has(k),hid=HIDDEN.includes(k);
-  menu(e,`<button data-m="open">열기</button><button data-m="re"${live?'':' disabled'}>새로고침</button><button data-m="win">새 창으로 열기</button><button data-m="close"${live?'':' disabled'}>닫기 (메모리 비우기)</button><hr><button data-m="hide">${hid?'다시 보이기':'목록에서 숨기기'}</button>`,{k});
+  menu(e,`<button data-m="open">열기</button><button data-m="re"${live?'':' disabled'}>새로고침</button><button data-m="win">새 창으로 열기</button><button data-m="close"${live?'':' disabled'}>닫기 (메모리 비우기)</button><hr><button data-m="hide">${hid?'숨김 해제 (목록 맨 아래로)':'숨기기'}</button>`,{k});
 });
 $('#menu').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;const c=$('#menu').ctx;$('#menu').hidden=true;
   ({open:()=>show(c.k),re:()=>reload(c.k),win:()=>window.open(SITE+c.k+'/','_blank'),close:()=>close(c.k),
-    hide:()=>{HIDDEN=HIDDEN.includes(c.k)?HIDDEN.filter(x=>x!==c.k):HIDDEN.concat(c.k);LS.set('hidden',HIDDEN);draw()},
-    gren:()=>{const x=LAYOUT[c.i],n=(prompt('그룹 이름',x.g)||'').trim();if(n){x.g=n;saveLayout();draw()}},
-    gdel:()=>{LAYOUT.splice(c.i,1);saveLayout();draw()}})[b.dataset.m]();
+    hide:()=>{HIDDEN.includes(c.k)?unhideApp(c.k):hideApp(c.k)},
+    gren:()=>{const x=LAYOUT[c.i],n=(prompt('그룹 이름',x.g)||'').trim();if(n){x.g=n;save();draw()}},
+    gdel:()=>{LAYOUT.splice(c.i,1);save();draw()}})[b.dataset.m]();
 });
 addEventListener('click',e=>{if(!e.target.closest('#menu'))$('#menu').hidden=true});
 addEventListener('blur',()=>{$('#menu').hidden=true});
 
-/* ---------- 끌어서 옮기기: 앱 → 다른 앱 위(그 앞으로)·그룹 줄 위(그 그룹 맨 앞으로)·맨 아래 / 그룹 → 그룹째 옮기기 ---------- */
-let drag=null;   // {i, g:그룹인지}
+/* ---------- 끌어서 옮기기 ----------
+   앱 → 다른 앱 위(그 앞으로)·그룹 줄 위(그 그룹 맨 앞으로)·맨 아래 / 그룹 → 그룹째 옮기기
+   앱 → '숨긴 앱' 폴더(또는 그 안의 앱) 위 = 숨기기 / 숨긴 앱 → 목록 안 아무 데나 = 숨김 해제하고 그 자리로 */
+let drag=null;   // {i, g:그룹인지} 또는 {h:숨긴 앱 이름}
 const blockEnd=i=>{let j=i+1;while(j<LAYOUT.length&&!isG(LAYOUT[j]))j++;return j};
+const hidTarget=el=>el.id==='hf'||el.dataset.h!=null;
 $('#list').addEventListener('dragstart',e=>{
-  const el=e.target.closest('.ap,.gp');if(!el)return;
-  drag={i:+el.dataset.i,g:el.classList.contains('gp')};el.classList.add('drag');
+  const el=e.target.closest('.ap,.gp');if(!el||el.id==='hf')return;
+  drag=el.dataset.h!=null?{h:el.dataset.h}:{i:+el.dataset.i,g:el.classList.contains('gp')};el.classList.add('drag');
   e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','x');
 });
 $('#list').addEventListener('dragover',e=>{
-  if(!drag)return;const el=e.target.closest('.ap,.gp,#end');if(!el)return;e.preventDefault();
+  if(!drag)return;const el=e.target.closest('.ap,.gp,#end');if(!el)return;
+  if(drag.g&&hidTarget(el))return;
+  e.preventDefault();
   document.querySelectorAll('.over').forEach(x=>x.classList.remove('over','into'));
   el.classList.add('over');if(el.classList.contains('gp')&&!drag.g)el.classList.add('into');
 });
 $('#list').addEventListener('drop',e=>{
   e.preventDefault();if(!drag)return;const el=e.target.closest('.ap,.gp,#end');if(!el)return;
-  const L=LAYOUT,from=drag.i,to=el.id==='end'?L.length:+el.dataset.i;
-  if(drag.g){   // 그룹은 아래 앱들까지 통째로
-    if(el.classList.contains('ap')&&!el.id)return;
+  const L=LAYOUT,toHid=hidTarget(el);
+  if(drag.h!=null){   // 숨긴 앱을 끌었을 때
+    const k=drag.h;
+    if(toHid){if(el.id==='hf'||el.dataset.h===k)return;HIDDEN=HIDDEN.filter(x=>x!==k);HIDDEN.splice(HIDDEN.indexOf(el.dataset.h),0,k)}
+    else{
+      HIDDEN=HIDDEN.filter(x=>x!==k);
+      let at=el.id==='end'?L.length:+el.dataset.i;
+      if(el.classList.contains('gp')){at+=1;L[+el.dataset.i].open=true}
+      L.splice(at,0,k);
+    }
+  }else if(drag.g){   // 그룹은 아래 앱들까지 통째로
+    if(toHid||(el.classList.contains('ap')&&!el.id))return;
+    const from=drag.i,to=el.id==='end'?L.length:+el.dataset.i;
     const blk=L.slice(from,blockEnd(from));if(to>from&&to<blockEnd(from))return;
     const rest=L.filter((_,j)=>j<from||j>=from+blk.length);
     let at=el.id==='end'?rest.length:rest.indexOf(L[to]);rest.splice(at,0,...blk);LAYOUT=rest;
   }else{
-    const item=L[from];if(to===from)return;
+    const from=drag.i,item=L[from];
+    if(toHid){drag=null;hideApp(item,el.dataset.h);return}
+    const to=el.id==='end'?L.length:+el.dataset.i;if(to===from)return;
     const rest=L.filter((_,j)=>j!==from);
     let at=el.id==='end'?rest.length:rest.indexOf(L[to]);
     if(el.classList.contains('gp')){at+=1;L[to].open=true}   // 그룹 줄에 놓으면 그 그룹 맨 앞
     rest.splice(at,0,item);LAYOUT=rest;
   }
-  saveLayout();
+  save();
 });
 $('#list').addEventListener('dragend',()=>{drag=null;draw()});
 
@@ -231,10 +328,18 @@ if(!standalone())$('#bInst').hidden=false;
 /* Alt+1~9: 보이는 순서로 그 번째 앱 */
 addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey&&/^[1-9]$/.test(e.key)){const k=visibleApps()[+e.key-1];if(k){e.preventDefault();show(k)}}});
 
+/* 계정 저장 표시(구름): 실패했을 땐 눌러서 다시 */
+$('#bSv').onclick=()=>{if(!SV.on())alert('로그인이 안 돼 있어서 배치가 이 PC에만 저장돼요.\n왼쪽에서 아무 앱이나 열어 로그인하면 자동으로 계정 저장으로 바뀌어요.');else if(SV.ready)SV.push();else SV.pull()};
+
 draw();
 const last=LS.get('last',null),first=visibleApps()[0];
-if(last&&APPS.some(a=>a.k===last))show(last);else if(first)show(first);
+if(last&&has(last))show(last);else if(first)show(first);
+SV.pull();
 syncApps();
+/* 다른 PC에서 바꾼 배치는 이 창으로 돌아올 때 받아 옴. 안의 앱에서 로그인·로그아웃하면 바로 반영 */
+let lastPull=Date.now();
+addEventListener('focus',()=>{if(Date.now()-lastPull<3e4)return;lastPull=Date.now();SV.pull()});   // 안의 앱 ↔ 왼쪽 목록을 오갈 때마다 묻지 않게 30초에 한 번까지
+addEventListener('storage',e=>{if(e.key===(window.Core?Core.KEY:'jjojjo_ses'))SV.pull()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body></html>
