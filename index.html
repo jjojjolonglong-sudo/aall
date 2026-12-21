@@ -92,9 +92,9 @@ let APPS=(LS.get('apps',null)||(window.JJ_APPS?window.JJ_APPS.map(a=>({k:a[0],n:
 Object.keys(NAV).forEach(k=>{if(!SKIP.includes(k)&&!APPS.some(a=>a.k===k))APPS.push({k,n:NAV[k]})});
 const nameOf=k=>{const a=APPS.find(x=>x.k===k);return NAV[k]||(a&&a.n)||k};
 async function syncApps(force){
-  /* 이동 메뉴(nav.v1.js)에 새 앱이 생겼는데 저장해 둔 목록에 없으면 하루를 기다리지 않고 바로 새로 받아요. 6시간마다도 새로 */
+  /* 이동 메뉴(nav.v1.js)에 새 앱이 생겼는데 저장해 둔 목록에 없으면 바로 새로 받아요. 1시간마다·창으로 돌아올 때도 확인 */
   const t=LS.get('appsAt',0),miss=Object.keys(NAV).some(k=>!SKIP.includes(k)&&!APPS.some(a=>a.k===k));
-  if(!force&&!miss&&Date.now()-t<216e5&&LS.get('apps',null))return;
+  if(!force&&!miss&&Date.now()-t<36e5&&LS.get('apps',null))return;   // 1시간마다 (2026-12-21: 6시간 → 1시간)
   try{
     const r=await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=created`);if(!r.ok)return;
     const repos=(await r.json()).filter(x=>x.has_pages&&!x.archived&&!x.fork&&!SKIP.includes(x.name)).sort((a,b)=>a.created_at<b.created_at?-1:1);
@@ -336,6 +336,7 @@ const last=LS.get('last',null),first=visibleApps()[0];
 if(last&&has(last))show(last);else if(first)show(first);
 SV.pull();
 syncApps();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncApps()});
 /* 다른 PC에서 바꾼 배치는 이 창으로 돌아올 때 받아 옴. 안의 앱에서 로그인·로그아웃하면 바로 반영 */
 let lastPull=Date.now();
 addEventListener('focus',()=>{if(Date.now()-lastPull<3e4)return;lastPull=Date.now();SV.pull()});   // 안의 앱 ↔ 왼쪽 목록을 오갈 때마다 묻지 않게 30초에 한 번까지
